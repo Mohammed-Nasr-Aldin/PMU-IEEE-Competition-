@@ -14,13 +14,9 @@
   <img alt="Status" src="https://img.shields.io/badge/Status-Completed-C8102E?style=flat-square">
 </p>
 
-<table align="center">
-  <tr>
-    <td align="center" bgcolor="#ECDDBE">
-      <img src="si-clash-logo.png" alt="SI Clash logo" width="420">
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="si-clash-logo-beige.png" alt="SI Clash logo" width="420">
+</p>
 
 ---
 
@@ -56,13 +52,9 @@ Every block also has a design-for-test (DFT) path, so its signals can be sensed 
 
 ## <a id="architecture"></a>🧩 System architecture
 
-<table align="center">
-  <tr>
-    <td align="center" bgcolor="#ECDDBE">
-      <img src="website/photos/system-arch.png" alt="PMU system architecture" width="900">
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <img src="website/photos/system-arch-beige.png" alt="PMU system architecture" width="900">
+</p>
 
 [⬆️ Back to top](#top)
 
@@ -71,6 +63,8 @@ Every block also has a design-for-test (DFT) path, so its signals can be sensed 
 ## <a id="results"></a>🎯 Results
 
 All results are given as bounds, measured against the project specifications. Every requirement shown below is met.
+
+<div align="center">
 
 | Requirement | Specification | Result |
 |---|---|---|
@@ -84,6 +78,8 @@ All results are given as bounds, measured against the project specifications. Ev
 | Phase margin | ≥ 60° | **≥ 60°** |
 | DFT leakage | ≤ 100 pA | **< 100 pA** |
 | IBIAS after trimming | 100 nA | **100 nA, < 3 % error** |
+
+</div>
 
 [⬆️ Back to top](#top)
 
@@ -156,13 +152,17 @@ Keeps the PMU off until the battery is high enough.
 
 ## <a id="documents"></a>📄 Documents
 
+<div align="center">
+
 | Document | Link |
 |---|---|
-| Project requirements and specifications | [`analog problem.pdf`](./analog%20problem.pdf) |
-| Design report (design, simulation and evaluation) | [`Final-Design-ShowCase&Evaluation.pdf`](./Final-Design-ShowCase%26Evaluation.pdf) |
+| Project requirements and specifications | [`Analog_Problemstatement_SiClash_2026.pdf`](./Analog_Problemstatement_SiClash_2026.pdf) |
+| Design report (design, simulation and evaluation) | [`Final-Design-Showcase&Evaluation.pdf`](./Final-Design-Showcase%26Evaluation.pdf) |
 | Final results presentation | [`Final-Results-Presentation.pdf`](./Final-Results-Presentation.pdf) |
 | Periodic team reports | [`reports`](./reports) |
 | Interactive project website (React + Vite) | [`website`](./website) |
+
+</div>
 
 [⬆️ Back to top](#top)
 
@@ -172,13 +172,13 @@ Keeps the PMU off until the battery is high enough.
 
 ```text
 .
-├── website/                              Interactive project website
-│   ├── src/                              App.jsx, index.css, main.jsx
-│   └── photos/                           Schematics and plots used by the site
-├── reports/                              Periodic team reports
-├── analog problem.pdf                    Problem statement
-├── Final-Design-ShowCase&Evaluation.pdf  Final design report
-├── Final-Results-Presentation.pdf        Final slides
+├── website/                                   Interactive project website
+│   ├── src/                                   App.jsx, index.css, main.jsx
+│   └── photos/                                Schematics and plots used by the site
+├── reports/                                   Periodic team reports
+├── Analog_Problemstatement_SiClash_2026.pdf   Problem statement
+├── Final-Design-Showcase&Evaluation.pdf       Final design report
+├── Final-Results-Presentation.pdf             Final slides
 └── si-clash-logo.png
 ```
 

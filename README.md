@@ -29,14 +29,13 @@
 ## 📑 Table of contents
 
 1. [📖 Overview](#overview)
-2. [🌐 Interactive website](#website)
-3. [🧩 System architecture](#architecture)
-4. [🎯 Results](#results)
-5. [🔬 Blocks](#blocks)
-6. [👥 Team](#team)
-7. [📄 Documents](#documents)
-8. [🗂️ Repository structure](#structure)
-9. [📬 Contact](#contact)
+2. [🧩 System architecture](#architecture)
+3. [🎯 Results](#results)
+4. [🔬 Blocks](#blocks)
+5. [👥 Team](#team)
+6. [📄 Documents](#documents)
+7. [🗂️ Repository structure](#structure)
+8. [📬 Contact](#contact)
 
 ---
 

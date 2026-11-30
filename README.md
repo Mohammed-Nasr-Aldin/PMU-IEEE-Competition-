@@ -15,6 +15,12 @@
 </p>
 
 <p align="center">
+  <a href="https://mohammed-nasr-aldin.github.io/PMU-IEEE-Competition-/">
+    <img alt="Interactive website" src="https://img.shields.io/badge/🌐%20Interactive%20Website-Open%20Live%20Demo-C8102E?style=for-the-badge">
+  </a>
+</p>
+
+<p align="center">
   <img src="si-clash-logo-beige.png" alt="SI Clash logo" width="420">
 </p>
 
@@ -23,13 +29,14 @@
 ## 📑 Table of contents
 
 1. [📖 Overview](#overview)
-2. [🧩 System architecture](#architecture)
-3. [🎯 Results](#results)
-4. [🔬 Blocks](#blocks)
-5. [👥 Team](#team)
-6. [📄 Documents](#documents)
-7. [🗂️ Repository structure](#structure)
-8. [📬 Contact](#contact)
+2. [🌐 Interactive website](#website)
+3. [🧩 System architecture](#architecture)
+4. [🎯 Results](#results)
+5. [🔬 Blocks](#blocks)
+6. [👥 Team](#team)
+7. [📄 Documents](#documents)
+8. [🗂️ Repository structure](#structure)
+9. [📬 Contact](#contact)
 
 ---
 

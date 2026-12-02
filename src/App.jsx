@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useRef, useState, createContext, useContext } from 'react';
 
-/* ---------- files: images from ../photos, PDFs from the repo root (next to /website) ---------- */
+/* ---------- files: images from ../photos ---------- */
 const IMG_GLOB = import.meta.glob('../photos/*.{png,jpg,jpeg,svg,webp}', { eager: true, query: '?url', import: 'default' });
-const PDF_GLOB = import.meta.glob('../../*.pdf', { eager: true, query: '?url', import: 'default' });
 const base = (p) => p.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase();
 const PHOTOS = Object.fromEntries(Object.entries(IMG_GLOB).map(([p, u]) => [base(p), u]));
-const PDFS = Object.entries(PDF_GLOB).map(([p, u]) => ({ name: decodeURIComponent(p.split('/').pop()), url: u }));
-const REPORT = PDFS.find((d) => /design|showcase|evaluation|report/i.test(d.name));
-const SLIDES = PDFS.find((d) => /result|present|slide/i.test(d.name)) || PDFS.find((d) => d !== REPORT);
+
+/* the PDFs live on the main branch of the repo, so we link to them there */
+const REPO = 'https://github.com/Mohammed-Nasr-Aldin/PMU-IEEE-Competition-';
+const DOC_REPORT = 'Final-Design-Showcase&Evaluation.pdf';
+const DOC_SLIDES = 'Final-Results-Presentation.pdf';
+const docUrl = (file, kind) => `${REPO}/${kind}/main/${encodeURIComponent(file)}`;
+const CDN = 'https://cdn.jsdelivr.net/gh/Mohammed-Nasr-Aldin/PMU-IEEE-Competition-@main';
+const cdnUrl = (file) => `${CDN}/${encodeURIComponent(file)}`;
 
 const TEAM = [
   { name: 'Mohammed Nasr', href: 'https://www.linkedin.com/in/mohammed-nasreldin' },
@@ -23,40 +27,40 @@ const NAV = [
 /* ---------- data: results are shown as bounds only ---------- */
 const SPECS = [
   { l: 'Supply', v: '1.1–1.3 V' },
-  { l: 'Start-up', v: '< 5 ms' },
-  { l: 'PSRR', v: '≥ 10 dB' },
-  { l: 'Max current', v: '≤ 19.44 µA' },
-  { l: 'Power-down', v: '≤ 1 nA' },
+  { l: 'Start-up', v: '< 1 ms' },
+  { l: 'PSRR', v: '> 12 dB' },
+  { l: 'Max current', v: '18.76 µA' },
+  { l: 'Power-down', v: '75 pA' },
 ];
 
 const RESULTS = [
-  { b: 'PMU', t: 'Nominal current', spec: 'Report only', res: '< 10 µA', id: 'R.002' },
-  { b: 'PMU', t: 'Maximum current', spec: '≤ 19.44 µA', res: '< 19.44 µA', id: 'R.009' },
-  { b: 'PMU', t: 'Power-down current', spec: '≤ 1 nA', res: '< 1 nA', id: 'R.004' },
-  { b: 'PMU', t: 'DFT leakage', spec: '≤ 100 pA', res: '< 100 pA', id: 'R.012' },
-  { b: 'PMU', t: 'Start-up of the PMU', spec: '≤ 5 ms', res: '< 2 ms', id: 'R.032' },
+  { b: 'PMU', t: 'Nominal current', spec: 'Report only', res: '≈ 10 µA', id: 'R.002' },
+  { b: 'PMU', t: 'Maximum current', spec: '≤ 19.44 µA', res: '18.76 µA', id: 'R.009' },
+  { b: 'PMU', t: 'Power-down current', spec: '≤ 1 nA', res: '75 pA max', id: 'R.004' },
+  { b: 'PMU', t: 'DFT leakage', spec: '≤ 100 pA', res: '87 pA max', id: 'R.012' },
+  { b: 'PMU', t: 'Start-up of the PMU', spec: '≤ 5 ms', res: '< 1 ms', id: 'R.032' },
   { b: 'PMU', t: 'Supply VDD', spec: '1.1 V to 1.3 V', res: '1.1–1.3 V', id: 'R.003' },
-  { b: 'BG', t: 'IBIAS after trimming', spec: '100 nA', res: '100 nA, < 3 % error', id: 'R.022' },
-  { b: 'BGR', t: 'VREF accuracy', spec: '1 V ± 0.5 %', res: '1 V ± 0.5 %', id: 'R.016' },
-  { b: 'BGR', t: '1/PSRR at DC', spec: '≤ 5 mV/V', res: '< 1 mV/V', id: 'R.017' },
-  { b: 'BGR', t: 'PSRR', spec: '≥ 10 dB', res: '> 11 dB', id: 'R.018' },
-  { b: 'BGR', t: 'Phase margin', spec: '≥ 60°', res: '≥ 60°', id: 'Stability' },
-  { b: 'BGR', t: 'Start-up of the BGR', spec: '≤ 1 ms', res: '< 1 ms', id: 'R.023' },
-  { b: 'LDO', t: 'PSRR', spec: '≥ 10 dB', res: '> 10 dB', id: 'R.027' },
-  { b: 'LDO', t: 'Load regulation', spec: '1.1–1.3 V', res: '< 5 mV', id: 'R.003' },
-  { b: 'LDO', t: 'Phase margin', spec: '≥ 60°', res: '> 60°', id: 'Stability' },
-  { b: 'LDO', t: 'Quiescent current', spec: 'Budget 3 µA', res: '< 3 µA', id: 'Budget' },
-  { b: 'PoR', t: 'Vth,high', spec: '≤ 2.5 V', res: '< 2.5 V', id: 'R.034' },
-  { b: 'PoR', t: 'Vth,low', spec: '≥ 2.3 V', res: '> 2.3 V', id: 'R.035' },
-  { b: 'PoR', t: 'Hysteresis', spec: '≤ 200 mV', res: '< 200 mV', id: 'R.036' },
+  { b: 'BG', t: 'IBIAS after trimming', spec: '100 nA', res: '100 nA ± 3 %', id: 'R.022' },
+  { b: 'BGR', t: 'VREF accuracy', spec: '1 V ± 0.5 %', res: '0.998–1.0035 V', id: 'R.016' },
+  { b: 'BGR', t: '1/PSRR at DC', spec: '≤ 5 mV/V', res: '0.49 mV/V', id: 'R.017' },
+  { b: 'BGR', t: 'PSRR', spec: '≥ 10 dB', res: '14.96 dB', id: 'R.018' },
+  { b: 'BGR', t: 'Phase margin', spec: '≥ 60°', res: '60°', id: 'Stability' },
+  { b: 'BGR', t: 'Start-up of the BGR', spec: '≤ 1 ms', res: '0.67 ms', id: 'R.023' },
+  { b: 'LDO', t: 'PSRR', spec: '≥ 10 dB', res: '12.23 dB', id: 'R.027' },
+  { b: 'LDO', t: 'Load regulation', spec: '1.1–1.3 V', res: '4.3 mV max', id: 'R.003' },
+  { b: 'LDO', t: 'Phase margin', spec: '≥ 60°', res: '60°', id: 'Stability' },
+  { b: 'LDO', t: 'Quiescent current', spec: 'Budget 3 µA', res: '2.09 µA', id: 'Budget' },
+  { b: 'PoR', t: 'Vth,high', spec: '≤ 2.5 V', res: '2.425 V', id: 'R.034' },
+  { b: 'PoR', t: 'Vth,low', spec: '≥ 2.3 V', res: '2.397 V', id: 'R.035' },
+  { b: 'PoR', t: 'Hysteresis', spec: '≤ 200 mV', res: '28 mV', id: 'R.036' },
 ];
 const FILTERS = ['All', 'PMU', 'BG', 'BGR', 'LDO', 'PoR'];
 
 const BLOCKS = [
-  { id: 'por', n: 'PoR', s: 'PoR', role: 'Keeps everything off until the battery is high enough.', alloc: 7.0, to: 'por' },
-  { id: 'bg', n: 'Bias generator', s: 'Bias', role: 'Makes the 100 nA bias current and trims it per corner.', alloc: 1.8, to: 'bg' },
-  { id: 'bgr', n: 'Bandgap (BGR)', s: 'BGR', role: 'Makes a 1 V reference that doesn’t move with temperature.', alloc: 7.1, to: 'bgr' },
-  { id: 'ldo', n: 'LDO', s: 'LDO', role: 'Turns the battery into a clean 1.2 V supply for the sensor.', alloc: 3.1, to: 'ldo' },
+  { id: 'por', n: 'PoR', s: 'PoR', role: 'Keeps everything off until the battery is high enough.', alloc: 7.0, nom: 2.43, to: 'por' },
+  { id: 'bg', n: 'Bias generator', s: 'Bias', role: 'Makes the 100 nA bias current and trims it per corner.', alloc: 1.8, nom: 1.12, to: 'bg' },
+  { id: 'bgr', n: 'Bandgap (BGR)', s: 'BGR', role: 'Makes a 1 V reference that doesn’t move with temperature.', alloc: 7.1, nom: 4.56, to: 'bgr' },
+  { id: 'ldo', n: 'LDO', s: 'LDO', role: 'Turns the battery into a clean 1.2 V supply for the sensor.', alloc: 3.1, nom: 2.12, to: 'ldo' },
   { id: 'dft', n: 'DFT', role: 'Switches to sense and force VREF and VDD from outside.', alloc: 0, to: 'dft' },
 ];
 
@@ -314,21 +318,22 @@ function Flow() {
 
 function Budget() {
   const [k, setK] = useState(null);
-  const bl = BLOCKS.filter((x) => x.alloc > 0);
-  const tot = bl.reduce((a, x) => a + x.alloc, 0);
+  const bl = BLOCKS.filter((x) => x.nom > 0);
+  const tot = bl.reduce((a, x) => a + x.nom, 0);
   const col = { por: '#0070C0', bg: '#C8102E', bgr: '#6B0F1A', ldo: '#B08D57' };
+  const sel = bl.find((x) => x.id === k);
   return (
     <div className="card">
       <h3>Current budget</h3>
-      <p className="dim">Each block gets a slice of the 19.44 µA limit. Tap a slice.</p>
+      <p className="dim">Nominal current of each block, against the 19.44 µA limit. Tap a slice.</p>
       <div className="budget" role="list">
         {bl.map((x) => (
-          <button key={x.id} role="listitem" className={`budget__s ${k === x.id ? 'on' : ''}`} style={{ flex: x.alloc, background: col[x.id] }} onClick={() => setK(k === x.id ? null : x.id)} aria-label={`${x.n} ${x.alloc} microamps`}>
+          <button key={x.id} role="listitem" className={`budget__s ${k === x.id ? 'on' : ''}`} style={{ flex: x.nom, background: col[x.id] }} onClick={() => setK(k === x.id ? null : x.id)} aria-label={`${x.n} ${x.nom} microamps`}>
             <span>{x.s || x.n}</span>
           </button>
         ))}
       </div>
-      <p className="budget__note mono">{k ? `${bl.find((x) => x.id === k).n}: budget ${bl.find((x) => x.id === k).alloc} µA, uses less.` : `Total budget ${tot.toFixed(1)} µA. Nominal use is < 10 µA.`}</p>
+      <p className="budget__note mono">{sel ? `${sel.n}: ${sel.nom.toFixed(2)} µA nominal.` : `Total ${tot.toFixed(1)} µA nominal, limit 19.44 µA.`}</p>
     </div>
   );
 }
@@ -370,39 +375,58 @@ const CORNERS = {
 const WEIGHTS = [32, 16, 8, 4, 2, 1];
 const LINE_C = { TT: '#0070C0', FF: '#C8102E', SS: '#B08D57' };
 
-function CalPlot({ corner, code, hide }) {
+/* moves a successive-approximation search needs: set a bit, keep it if the LED is still on, then add one */
+const parMoves = (k) => {
+  let c = 0; let m = 0;
+  for (let b = 5; b >= 0; b -= 1) {
+    c |= 1 << b; m += 1;
+    if (c * k >= 100) { c &= ~(1 << b); m += 1; }
+  }
+  return m + 1;
+};
+
+function CalPlot({ corner, k, code, blind, reveal }) {
   const W = 360, H = 210, L = 34, B = 26, T = 10, R = 10;
   const x = (c) => L + (c / 63) * (W - L - R);
   const y = (v) => H - B - (v / 320) * (H - B - T);
-  const ib = code * CORNERS[corner].k;
+  const ib = code * k;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="svgbox" role="img" aria-label="IBIAS versus trim code">
       {[0, 100, 200, 300].map((v) => <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} className={v === 100 ? 'tgt' : 'gl'} /><text x={L - 5} y={y(v) + 4} className="ax" textAnchor="end">{v}</text></g>)}
       {[0, 16, 32, 48, 63].map((c) => <text key={c} x={x(c)} y={H - 8} className="ax" textAnchor="middle">{c}</text>)}
       <text x={W - R} y={y(100) - 5} className="ax tgtl" textAnchor="end">100 nA target</text>
       {Object.entries(CORNERS).map(([c, v]) => (
-        <line key={c} x1={x(0)} y1={y(0)} x2={x(63)} y2={y(63 * v.k)} stroke={LINE_C[c]} strokeWidth={c === corner ? 3 : 1.5} opacity={hide ? 0.12 : c === corner ? 1 : 0.28} strokeLinecap="round" />
+        <line key={c} x1={x(0)} y1={y(0)} x2={x(63)} y2={y(63 * v.k)} stroke={blind ? '#B08D57' : LINE_C[c]} strokeWidth={!blind && c === corner ? 3 : 1.6} opacity={blind ? 0.4 : c === corner ? 1 : 0.28} strokeLinecap="round" />
       ))}
-      <line x1={x(code)} x2={x(code)} y1={y(0)} y2={hide ? y(0) : y(ib)} className="cur" />
-      <circle cx={x(code)} cy={hide ? y(0) : y(ib)} r="7" fill={ib >= 100 ? '#C8102E' : '#F3E9D6'} stroke="#6B0F1A" strokeWidth="2.5" className="dot" />
+      {reveal && <line x1={x(0)} y1={y(0)} x2={x(63)} y2={y(63 * k)} stroke="#6B0F1A" strokeWidth="2.4" strokeDasharray="5 4" strokeLinecap="round" />}
+      <line x1={x(code)} x2={x(code)} y1={y(0)} y2={y(ib)} className="cur" />
+      <circle cx={x(code)} cy={y(ib)} r="7" fill={ib >= 100 ? '#C8102E' : '#F3E9D6'} stroke="#6B0F1A" strokeWidth="2.5" className="dot" />
     </svg>
   );
 }
 
+/* a hidden chip: any slope between the SS and FF corners, not only the three named ones */
+const randomChip = () => {
+  const k = CORNERS.SS.k + Math.random() * (CORNERS.FF.k - CORNERS.SS.k);
+  return { k, n: Math.ceil(100 / k - 1e-9), d: 'Unknown chip' };
+};
+
 function CalibrationGame() {
   const [mode, setMode] = useState('learn');
-  const [corner, setCorner] = useState('TT');
-  const [secret, setSecret] = useState('FF');
+  const [corner, setCorner] = useState('TT');      /* TT, FF, SS, or ? (hidden, challenge only) */
+  const [secret, setSecret] = useState(() => randomChip());  /* the hidden chip when corner is ? */
   const [code, setCode] = useState(32);
   const [moves, setMoves] = useState(0);
-  const [best, setBest] = useState(null);
+  const [best, setBest] = useState({});
   const [run, setRun] = useState(false);
   const challenge = mode === 'challenge';
-  const real = challenge ? secret : corner;
-  const cfg = CORNERS[real];
+  const cfg = corner === '?' ? secret : CORNERS[corner];
+  const blind = challenge && corner === '?';
   const ib = code * cfg.k;
   const led = ib < 100;
   const solved = challenge && code === cfg.n;
+  const par = parMoves(cfg.k);
+  const hiddenNow = blind && !solved;
 
   useEffect(() => {
     if (!run) return undefined;
@@ -414,17 +438,30 @@ function CalibrationGame() {
     return () => clearInterval(id);
   }, [run, cfg.k]);
 
-  useEffect(() => { if (solved) setBest((b) => (b === null ? moves : Math.min(b, moves))); }, [solved]); // eslint-disable-line
-
   const start = (m) => {
     setMode(m); setRun(false); setMoves(0);
-    if (m === 'challenge') { const ks = Object.keys(CORNERS); setSecret(ks[Math.floor(Math.random() * 3)]); setCode(0); } else setCode(CORNERS[corner].n);
+    if (m === 'challenge') { setCode(0); if (corner === '?') setSecret(randomChip()); }
+    else {
+      const c = corner === '?' ? 'TT' : corner;
+      setCorner(c); setCode(CORNERS[c].n);
+    }
   };
-  const again = () => { const ks = Object.keys(CORNERS).filter((k) => k !== secret); setSecret(ks[Math.floor(Math.random() * 2)]); setCode(0); setMoves(0); };
-  const edit = (fn) => { setRun(false); setCode((c) => clamp(fn(c), 0, 63)); setMoves((m) => m + 1); };
-  const pick = (c) => { setRun(false); setCorner(c); setCode(CORNERS[c].n); };
+  const pick = (c) => {
+    setRun(false); setCorner(c); setMoves(0);
+    if (c === '?') setSecret(randomChip());
+    setCode(challenge ? 0 : CORNERS[c].n);
+  };
+  const again = () => { if (corner === '?') setSecret(randomChip()); setCode(0); setMoves(0); };
+  const edit = (fn) => {
+    setRun(false);
+    const nc = clamp(fn(code), 0, 63);
+    const nm = moves + 1;
+    setCode(nc); setMoves(nm);
+    if (challenge && nc === cfg.n) setBest((b) => ({ ...b, [corner]: Math.min(b[corner] ?? Infinity, nm) }));
+  };
   const bin = code.toString(2).padStart(6, '0');
   const state = run ? 'Searching' : led ? 'Below 100 nA' : 'Locked';
+  const myBest = best[corner];
 
   return (
     <div className="game card">
@@ -433,25 +470,26 @@ function CalibrationGame() {
           <button className={!challenge ? 'on' : ''} onClick={() => start('learn')}>Explore</button>
           <button className={challenge ? 'on' : ''} onClick={() => start('challenge')}>Challenge</button>
         </div>
-        {!challenge && (
-          <div className="seg" role="group" aria-label="Process corner">
-            {Object.keys(CORNERS).map((c) => <button key={c} className={corner === c ? 'on' : ''} onClick={() => pick(c)}>{c}</button>)}
-          </div>
-        )}
+        <div className="seg" role="group" aria-label="Process corner">
+          {Object.keys(CORNERS).map((c) => <button key={c} className={corner === c ? 'on' : ''} onClick={() => pick(c)}>{c}</button>)}
+          {challenge && <button className={corner === '?' ? 'on' : ''} onClick={() => pick('?')} aria-label="Hidden corner">?</button>}
+        </div>
       </div>
 
       <p className="game__help">
         {challenge
-          ? 'A chip with a hidden process corner. You only see the LED. Find the smallest code that turns it off, in as few moves as you can.'
+          ? (blind
+            ? 'A random chip, somewhere between SS and FF. Find the smallest code that turns the LED off, in as few moves as you can.'
+            : `${cfg.d}. Find the smallest code that turns the LED off, in as few moves as you can.`)
           : `${cfg.d}. Flip the bits, or let the ramp search for the code where IBIAS reaches 100 nA.`}
       </p>
 
       <div className="game__body">
         <div className="game__plot">
-          <CalPlot corner={real} code={code} hide={challenge && !solved} />
+          <CalPlot corner={corner} k={cfg.k} code={code} blind={blind && !solved} reveal={blind && solved} />
           <div className="readout">
             <div><small>Code</small><b className="mono">{code}</b><em className="mono">{bin}₂</em></div>
-            <div><small>IBIAS</small><b className="mono">{challenge && !solved ? '? nA' : `${ib.toFixed(0)} nA`}</b></div>
+            <div><small>IBIAS</small><b className="mono">{hiddenNow ? '? nA' : `${ib.toFixed(0)} nA`}</b></div>
             <div><small>Comparator</small><b className={`led ${run ? 'blink' : led ? 'on' : 'off'}`}><i />{state}</b></div>
           </div>
         </div>
@@ -466,16 +504,17 @@ function CalibrationGame() {
           <div className="game__row">
             <button className="btn btn--ghost" onClick={() => edit((c) => c - 1)}>− 1</button>
             <button className="btn btn--ghost" onClick={() => edit((c) => c + 1)}>+ 1</button>
-            <button className="btn btn--ghost" onClick={() => { setRun(false); setCode(0); setMoves(0); }}>Reset</button>
+            <button className="btn btn--ghost" onClick={() => { setRun(false); setCode(challenge ? 0 : code); setMoves(0); }}>Reset</button>
             {!challenge && <button className="btn btn--solid" onClick={() => { setCode(0); setRun(true); }}>{run ? 'Sweeping…' : 'Auto-calibrate'}</button>}
           </div>
           {challenge && (
             <div className={`score ${solved ? 'win' : ''}`}>
               <span><small>Moves</small><b className="mono">{moves}</b></span>
-              <span><small>Best</small><b className="mono">{best ?? '–'}</b></span>
+              <span><small>Best</small><b className="mono">{myBest ?? '–'}</b></span>
+              <span><small>Par</small><b className="mono">{par}</b></span>
               {solved
-                ? <div className="score__msg"><b>Locked in {moves} {moves === 1 ? 'move' : 'moves'}.</b> {moves <= 6 ? 'Binary search level.' : 'Try halving the range each time.'} <button className="btn btn--solid" onClick={again}>New chip</button></div>
-                : <div className="score__msg dim">LED on: IBIAS is below 100 nA, raise the code. LED off: you may have gone one step too far.</div>}
+                ? <div className="score__msg"><b>Locked in {moves} {moves === 1 ? 'move' : 'moves'}.</b> {moves <= par ? 'At or under par. Nice search.' : 'Try halving the range each time.'} <button className="btn btn--solid" onClick={again}>{corner === '?' ? 'New chip' : 'Try again'}</button></div>
+                : <div className="score__msg dim">LED on: IBIAS is below 100 nA, raise the code. LED off: you may have gone one step too far. Par is what a bit-by-bit search needs.</div>}
             </div>
           )}
         </div>
@@ -559,26 +598,37 @@ function PorDemo() {
 }
 
 /* ================================================== DFT ===== */
+/* One bus per direction: ATB0 senses one node at a time, ATB1 forces one node at a time.
+   A block is on only if the test needs it: the node under test plus whatever feeds it.
+   Bias gen copies the BGR current, the LDO needs VREF and IBIAS.
+   A forced block is isolated (its supply is cut) and the pad drives its output. */
+const BLK = ['Bandgap', 'Bias gen', 'LDO'];
+const PADS = { Bandgap: ['ATB0', 'ATB1'], 'Bias gen': ['ISNS', 'IFRC'], LDO: ['ATB0', 'ATB1'] };
 const MODES = {
-  Normal: { on: [], t: 'Blocks run on their own. The test switches are open.' },
-  'Sense VREF': { on: ['Bandgap'], t: 'VREF is routed to the pad so you can measure it.' },
-  'Sense VDD': { on: ['LDO'], t: 'The LDO output goes to the pad for measuring.' },
-  'Force VREF': { on: ['Bandgap'], iso: true, t: 'You drive the reference from outside. The bandgap is isolated.' },
-  'Force VDD': { on: ['LDO'], iso: true, t: 'You drive the supply from outside. The LDO is isolated.' },
+  Normal: { st: { Bandgap: 'run', 'Bias gen': 'run', LDO: 'run' }, t: 'All blocks run on their own. Every test switch is open.' },
+  'Sense VREF': { st: { Bandgap: 'sense', 'Bias gen': 'off', LDO: 'off' }, t: 'Only the bandgap runs. VREF goes to ATB0. The LDO is off, so nothing else loads the bus.' },
+  'Sense IBIAS': { st: { Bandgap: 'run', 'Bias gen': 'sense', LDO: 'off' }, t: 'The bandgap runs because the bias generator copies its current. IBIAS goes to the ISNS pad. The LDO is off.' },
+  'Sense VDD': { st: { Bandgap: 'run', 'Bias gen': 'run', LDO: 'sense' }, t: 'The LDO needs VREF and IBIAS, so the bandgap and the bias generator run. VDD goes to ATB0.' },
+  'Force VREF': { st: { Bandgap: 'force', 'Bias gen': 'off', LDO: 'off' }, t: 'The bandgap supply is cut and you drive VREF from outside through ATB1. The other blocks are off.' },
+  'Force IBIAS': { st: { Bandgap: 'off', 'Bias gen': 'force', LDO: 'off' }, t: 'The bias generator supply is cut and you push the current in through the IFRC pad.' },
+  'Force VDD': { st: { Bandgap: 'off', 'Bias gen': 'off', LDO: 'force' }, t: 'The LDO supply is cut and you drive VDD from outside through ATB1. The other blocks are off.' },
+  Disable: { st: { Bandgap: 'off', 'Bias gen': 'off', LDO: 'off' }, t: 'EN is low. Every block is off, the current drops to the pA range.' },
 };
+const DFT_LABEL = { run: 'running', sense: 'running · sensed', force: 'isolated · forced' };
 function DftDemo() {
   const [m, setM] = useState('Normal');
   const d = MODES[m];
+  const st = d.st;
   return (
     <div className="card">
       <h3>Test modes</h3>
       <div className="pills pills--scroll">{Object.keys(MODES).map((x) => <button key={x} className={`pill ${m === x ? 'on' : ''}`} onClick={() => setM(x)}>{x}</button>)}</div>
       <div className="dft">
-        {['LDO', 'Bandgap', 'Bias gen'].map((n) => (
-          <div key={n} className={`dft__r ${d.on.includes(n) ? 'on' : ''}`}>
+        {BLK.map((n) => (
+          <div key={n} className={`dft__r ${st[n] === 'run' || st[n] === 'sense' || st[n] === 'force' ? 'on' : ''}`}>
             <span className="dft__b">{n}</span>
             <i className="dft__sw"><u /></i>
-            <span className="dft__p">{d.on.includes(n) ? (d.iso ? 'forced' : 'sensed') + ' · pad' : 'off'}</span>
+            <span className="dft__p">{DFT_LABEL[st[n]]}{st[n] === 'sense' ? ` · ${PADS[n][0]}` : st[n] === 'force' ? ` · ${PADS[n][1]}` : ''}</span>
           </div>
         ))}
       </div>
@@ -646,9 +696,10 @@ function Bgr() {
       <Sub>Schematics and plots</Sub>
       <Reveal>
         <Gallery items={[
-          { name: 'bgr-core', label: 'Core', cap: 'Bandgap core: BJT pair and resistors' },
+          { name: 'bgr-core', label: 'Core', cap: 'Final bandgap core: BJT pair, resistors, trim switch and the output low-pass filter' },
           { name: 'bgr-amplifier', label: 'Amplifier', cap: 'Feedback amplifier' },
-          { name: 'bgr-vref-temp', label: 'VREF vs T', cap: 'VREF versus temperature' },
+          { name: 'bgr-vref-temp', label: 'VREF vs T, initial', cap: 'VREF versus temperature, first design' },
+          { name: 'bgr-vref-final', label: 'VREF vs T, final', cap: 'VREF versus temperature across the corners and supplies, after the trim' },
           { name: 'bgr-psrr-initial', label: 'PSRR, initial', cap: 'PSRR before the fix: too low' },
           { name: 'bgr-psrr', label: 'PSRR, final', cap: 'PSRR after the fix: above 10 dB' },
           { name: 'bgr-tran-initial', label: 'Start-up, initial', cap: 'Start-up of the first design' },
@@ -692,7 +743,7 @@ function Por() {
         <div className="card">
           <h3>Hysteresis on purpose</h3>
           <p>A diode and a resistor change the lower threshold only. That gives a gap between turning on and turning off, so noise on the battery can't make it chatter.</p>
-          <Chips items={[['Vth,high', '< 2.5 V'], ['Vth,low', '> 2.3 V'], ['Vhyst', '< 200 mV']]} />
+          <Chips items={[['Vth,high', '2.425 V'], ['Vth,low', '2.397 V'], ['Vhyst', '28 mV']]} />
         </div>
       </Reveal>
       <Reveal><ResultBoard only="PoR" /></Reveal>
@@ -711,14 +762,14 @@ function Por() {
 
 function Dft() {
   return (
-    <Section id="dft" no="07" title="Design for test" lead="Analog pads cost leakage. These switches let you measure or drive VREF and VDD from outside, and they leak less than 100 pA.">
+    <Section id="dft" no="07" title="Design for test" lead="Analog pads cost leakage. These switches let you measure or drive VREF, VDD and IBIAS from outside, and they leak less than 100 pA.">
       <Reveal className="grid grid--2">
         <DftDemo />
         <div className="card">
           <h3>Rules for the switches</h3>
           <ul className="steps">
-            <li>Sense reads a node without disturbing it.</li>
-            <li>Force drives a node and isolates its block.</li>
+            <li>Sense reads a node without disturbing it. IBIAS is read through ISNS.</li>
+            <li>Force drives a node and isolates its block. IBIAS is driven through IFRC.</li>
             <li>Leakage with the switches off stays under <b>100 pA</b>.</li>
           </ul>
         </div>
@@ -752,7 +803,7 @@ function Top() {
         </div>
         <div className="card">
           <h3>System results</h3>
-          <Chips items={[['Nominal current', '< 10 µA'], ['Max current', '< 19.44 µA'], ['Power-down', '< 1 nA'], ['Start-up', '< 2 ms']]} />
+          <Chips items={[['Nominal current', '≈ 10 µA'], ['Max current', '18.76 µA'], ['Power-down', '75 pA'], ['Start-up', '< 1 ms']]} />
         </div>
       </Reveal>
       <Reveal><ResultBoard only="PMU" /></Reveal>
@@ -786,18 +837,42 @@ function System() {
   );
 }
 
+/* open in a new tab, or save as a real file. raw.githubusercontent.com allows CORS, so fetch works. */
+const fetchPdf = async (file) => {
+  const r = await fetch(docUrl(file, 'raw'));
+  if (!r.ok) throw new Error('fetch failed');
+  return URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: 'application/pdf' }));
+};
 function Docs() {
-  const Item = ({ d, t, s }) => d ? (
-    <div className="doc">
-      <h3>{t}</h3><p>{s}</p>
-      <div className="doc__b"><a className="btn btn--solid" href={d.url} target="_blank" rel="noreferrer">Open PDF</a><a className="btn btn--ghost" href={d.url} download={d.name}>Download</a></div>
-    </div>
-  ) : <div className="doc doc--off"><h3>{t}</h3><p>Add the PDF next to the website folder.</p></div>;
+  const [busy, setBusy] = useState('');
+  const save = async (file) => {
+    setBusy(file);
+    try {
+      const r = await fetch(cdnUrl(file));
+      if (!r.ok) throw new Error('fetch failed');
+      const u = URL.createObjectURL(await r.blob());
+      const a = document.createElement('a');
+      a.href = u; a.download = file; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(u), 4000);
+    } catch (e) {
+      window.open(docUrl(file, 'blob'), '_blank');   /* fallback: GitHub page with its own Download button */
+    }
+    setBusy('');
+  };
+  const Item = ({ file, t, s }) => (
+      <div className="doc">
+        <h3>{t}</h3><p>{s}</p>
+        <div className="doc__b">
+          <a className="btn btn--solid" href={cdnUrl(file)} target="_blank" rel="noreferrer">Open PDF</a>
+          <button className="btn btn--ghost" onClick={() => save(file)} disabled={busy === file}>{busy === file ? 'Downloading…' : 'Download files'}</button>
+        </div>
+      </div>
+    );
   return (
     <Section id="docs" no="09" title="Documents" lead="The full report and the final presentation.">
       <Reveal className="grid grid--2">
-        <Item d={REPORT} t="Design report" s="Design, simulation and evaluation of every block." />
-        <Item d={SLIDES} t="Results presentation" s="The final slides with the results." />
+        <Item file={DOC_REPORT} t="Design report" s="Design, simulation and evaluation of every block." />
+        <Item file={DOC_SLIDES} t="Results presentation" s="The final slides with the results." />
       </Reveal>
     </Section>
   );

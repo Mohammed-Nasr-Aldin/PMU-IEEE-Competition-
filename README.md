@@ -59,7 +59,7 @@ Every block also has a design-for-test (DFT) path, so its signals can be sensed 
 ## <a id="architecture"></a>🧩 System architecture
 
 <p align="center">
-  <img src="website/photos/system-arch-beige.png" alt="PMU system architecture" width="900">
+  <img src="system-arch-beige.png" alt="PMU system architecture" width="900">
 </p>
 
 [⬆️ Back to top](#top)
